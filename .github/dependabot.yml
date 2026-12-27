@@ -41,6 +41,7 @@ updates:
       - dependency-name: "org.jacoco:jacoco-maven-plugin"
       - dependency-name: "io.fabric8:docker-maven-plugin"
       - dependency-name: "org.sonarsource.scanner.maven:sonar-maven-plugin"
+      - dependency-name: "org.pitest:*"
     groups:
       libraries:
         exclude-patterns:
@@ -67,6 +68,7 @@ updates:
       - dependency-name: "org.jacoco:jacoco-maven-plugin"
       - dependency-name: "io.fabric8:docker-maven-plugin"
       - dependency-name: "org.sonarsource.scanner.maven:sonar-maven-plugin"
+      - dependency-name: "org.pitest:*"
     groups:
       libraries:
         exclude-patterns:
@@ -110,3 +112,6 @@ updates:
         patterns:
           - "primevue"
           - "@primeuix/*"
+      stryker:
+        patterns:
+          - "@stryker-mutator/*"

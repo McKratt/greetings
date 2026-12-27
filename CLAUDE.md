@@ -81,7 +81,8 @@ pnpm run pact      # Pact consumer contract tests (runs serially)
 
 ```bash
 # Java (PIT) — from greetings-service/ or greetings-stat-service/
-mvn -Pmutation test-compile org.pitest:pitest-maven:mutationCoverage
+# `clean` matters: AOT classes left in target/ by an earlier package build would be mutated too
+mvn -Pmutation clean test-compile org.pitest:pitest-maven:mutationCoverage
 # reports: <module>/target/pit-reports/index.html
 
 # UI (Stryker)
