@@ -272,15 +272,18 @@ jobs:
         working-directory: ./greeting-ui-e2e
         run: pnpm install --frozen-lockfile
 
+      - name: Start backend services
+        run: docker compose -f greetings-e2e/src/test/resources/compose-test.yaml up -d
+
       - name: Cypress run
         uses: cypress-io/github-action@v7
         with:
           working-directory: ./greeting-ui-e2e
           install: false
-          start: pnpm test
-          wait-on: 'http://localhost:5173'
+          start: pnpm --dir ../greetings-ui dev
+          wait-on: 'http://localhost:5173, http://localhost:9080/actuator/info, http://localhost:9081/actuator/info'
           wait-on-timeout: 120
-          browser: chrome
+          # Bundled Electron: Cypress 15 aborts on the second spec with Chrome 158+ (cypress-io/cypress#35195).
           record: false
 
       - name: Upload screenshots

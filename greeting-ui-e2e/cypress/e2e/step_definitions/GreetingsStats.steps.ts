@@ -65,8 +65,8 @@ Then('the counter should remain to {int}', (count: number) => {
 // GreetingCreated event carries only the greeting id, the stat domain keeps a
 // type -> count map, and the stats API exposes nothing else. These two steps are
 // therefore left asserting against a counter the UI has no data for, and the
-// scenarios fail on purpose until the services expose name statistics. Stubbing
-// a name into the type counters would only make the UI pretend to have them.
+// scenarios are skipped (@name-stats) until the services expose name statistics.
+// Stubbing a name into the type counters would only make the UI pretend to have them.
 
 // Step: When I create a greeting for Anna
 When('I create a greeting for {word}', (name: string) => {

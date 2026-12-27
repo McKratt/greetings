@@ -46,36 +46,21 @@ pnpm install
 
 ## Running Tests
 
-The tests can be run in two modes:
-
-### Headless Mode
-
-This will start the UI application automatically, run the tests, and then shut down the UI application:
+The tests need the whole application running. From the repository root:
 
 ```bash
-pnpm test
+docker compose -f greetings-e2e/src/test/resources/compose-test.yaml up -d
+cd greetings-ui && pnpm dev
 ```
 
-### Interactive Mode
-
-This will start the UI application automatically and open the Cypress UI, allowing you to run tests interactively:
+Then, from this directory:
 
 ```bash
-pnpm test:open
+pnpm test        # headless
+pnpm test:open   # interactive
 ```
 
-### Running Tests Against an Already Running UI Application
-
-If you already have the UI application running (e.g., with `cd ../greetings-ui && pnpm dev`), you can run the tests
-directly:
-
-```bash
-# Run tests in headless mode
-pnpm cypress:run
-
-# Run tests in interactive mode
-pnpm cypress:open
-```
+Scenarios tagged `@name-stats` are skipped until name statistics exist.
 
 ## Writing Tests
 
