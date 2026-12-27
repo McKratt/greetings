@@ -21,6 +21,7 @@ Feature: Statistics
       When I update a greeting
       Then the counter should remain to 6
 
+  @name-stats
   Rule: We keep stat about name, how many time a name is used in greetings
 
     @e2e

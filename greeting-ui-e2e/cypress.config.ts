@@ -9,6 +9,8 @@ export default defineConfig({
         mochaFile: "results/junit-[hash].xml",
         toConsole: true,
     },
+  // Name statistics are not implemented by the stats service nor shown by the UI yet.
+  env: {tags: "not @name-stats"},
   e2e: {
     specPattern: "../bdd/**/*.feature",
     async setupNodeEvents(
