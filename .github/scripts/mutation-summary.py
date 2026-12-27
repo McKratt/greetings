@@ -22,6 +22,7 @@ MAX_LISTED_MUTANTS = 100
 # Normalised statuses
 KILLED, SURVIVED, NO_COVERAGE, TIMEOUT, OTHER = "Killed", "Survived", "No coverage", "Timeout", "Other"
 COLUMNS = [KILLED, SURVIVED, NO_COVERAGE, TIMEOUT, OTHER]
+RANK = [OTHER, NO_COVERAGE, SURVIVED, TIMEOUT, KILLED]  # weakest result first
 
 PIT_STATUS = {
     "KILLED": KILLED,
@@ -51,22 +52,38 @@ def badge(value):
     return f"{icon} {value:.2f}%"
 
 
+def owning_module(root, mutation, default):
+    """The module holding the mutated source, which is not the reporting one for cross-module runs."""
+    package = mutation.findtext("mutatedClass").rsplit(".", 1)[0].replace(".", "/")
+    source = next(Path(root).glob(f"*/src/main/java/{package}/{mutation.findtext('sourceFile')}"), None)
+    return source.relative_to(root).parts[0] if source else default
+
+
 def read_pit(root):
-    """Return {module: [mutant dict]} from every target/pit-reports/mutations.xml under root."""
-    groups = {}
+    """Return {module: [mutant dict]} merged from every target/pit-reports/mutations.xml under root.
+
+    Bootstrap modules run PIT cross-module, so a mutant is reported both there and by its own module:
+    keep the result of whichever run got furthest at detecting it.
+    """
+    mutants = {}
     for report in sorted(Path(root).glob("**/target/pit-reports/mutations.xml")):
-        module = report.parent.parent.parent.name
-        mutants = []
         for m in ET.parse(report).getroot().iter("mutation"):
-            mutants.append({
+            key = tuple(m.findtext(tag) for tag in ("mutatedClass", "mutatedMethod", "methodDescription", "mutator"))
+            key += tuple(index.text for index in m.iter("index"))
+            mutant = {
+                "module": owning_module(root, m, report.parent.parent.parent.name),
                 "status": PIT_STATUS.get(m.get("status"), OTHER),
                 "location": f"{m.findtext('mutatedClass')}:{m.findtext('lineNumber')}",
                 "method": m.findtext("mutatedMethod"),
                 "mutator": (m.findtext("mutator") or "").rsplit(".", 1)[-1],
                 "description": m.findtext("description") or "",
-            })
-        groups[module] = mutants
-    return groups
+            }
+            if key not in mutants or RANK.index(mutant["status"]) > RANK.index(mutants[key]["status"]):
+                mutants[key] = mutant
+    groups = defaultdict(list)
+    for mutant in mutants.values():
+        groups[mutant["module"]].append(mutant)
+    return dict(sorted(groups.items()))
 
 
 def read_stryker(report):

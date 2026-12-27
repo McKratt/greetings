@@ -7,7 +7,6 @@ import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 import lombok.extern.slf4j.Slf4j;
 import net.bakaar.greetings.message.GreetingsMessage;
-import net.bakaar.greetings.message.producer.GreetingsProducerProperties;
 import net.bakaar.greetings.rest.IdentifiedGreetingMessage;
 import org.apache.kafka.clients.consumer.Consumer;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
@@ -56,8 +55,6 @@ public class GreetingsBootstrapCreationSteps {
     @Autowired
     private EmbeddedKafkaBroker embeddedKafka;
     @Autowired
-    private GreetingsProducerProperties messageProperties;
-    @Autowired
     private KafkaAdmin kafkaAdmin;
     @Autowired
     private ObjectMapper jsonMapper;
@@ -97,14 +94,17 @@ public class GreetingsBootstrapCreationSteps {
 
     @Then("a Greeting is created")
     public void a_greeting_is_created() throws JacksonException {
-        Consumer<String, GreetingsMessage> consumer = createConsumer();
-        ConsumerRecord<String, GreetingsMessage> consumedRecord = KafkaTestUtils.getSingleRecord(consumer, messageProperties.getTopicName(), Duration.ofMillis(10000));
-        var message = consumedRecord.value();
-        assertThat(message).isNotNull();
-        assertThat(message.type()).isEqualTo(URI.create("https://bakaar.net/greetings/events/greeting-created"));
         var uuid = jsonMapper.readValue(response.getBody().asString(), IdentifiedGreetingMessage.class).id();
         assertThat(uuid).isNotEmpty();
-        assertThat(message.payload()).contains(uuid);
+        // PIT replays the scenarios in the same JVM: close the consumer and ignore the messages of other runs
+        try (var consumer = createConsumer()) {
+            await().untilAsserted(() -> assertThat(KafkaTestUtils.getRecords(consumer, Duration.ofSeconds(1)).records(TEST_TOPIC))
+                    .extracting(ConsumerRecord::value)
+                    .anySatisfy(message -> {
+                        assertThat(message.type()).isEqualTo(URI.create("https://bakaar.net/greetings/events/greeting-created"));
+                        assertThat(message.payload()).contains(uuid);
+                    }));
+        }
     }
 
     @NotNull

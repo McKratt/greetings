@@ -39,6 +39,9 @@ jobs:
           path: ~/.m2
           key: ${{ runner.os }}-${{ matrix.project }}-mutation-m2-${{ hashFiles('**/pom.xml') }}
           restore-keys: ${{ runner.os }}-${{ matrix.project }}-mutation-m2-
+      - name: Check the report script
+        working-directory: .
+        run: python3 .github/scripts/test_mutation_summary.py
       - name: Run PIT mutation tests
         run: mvn -B -Pmutation test-compile org.pitest:pitest-maven:mutationCoverage -Dthreads=4
         env:

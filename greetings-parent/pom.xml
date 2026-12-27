@@ -27,6 +27,9 @@
         <sonar-maven-plugin.version>5.9.0.7382</sonar-maven-plugin.version>
         <pitest-maven.version>1.30.2</pitest-maven.version>
         <pitest-junit5-plugin.version>1.2.3</pitest-junit5-plugin.version>
+        <!-- Set to true in bootstrap modules: their tests then also run against the mutants of the modules they depend on -->
+        <pitest.crossModule>false</pitest.crossModule>
+        <pitest.timeoutConstant>10000</pitest.timeoutConstant>
         <sonar.moduleKey>${sonar.projectName}:${project.artifactId}</sonar.moduleKey>
         <sonar.organization>mckratt</sonar.organization>
         <sonar.coverage.exclusions>
@@ -209,6 +212,7 @@
                             </dependency>
                         </dependencies>
                         <configuration>
+                            <crossModule>${pitest.crossModule}</crossModule>
                             <targetClasses>
                                 <param>net.bakaar.*</param>
                             </targetClasses>
@@ -228,7 +232,7 @@
                             <failWhenNoMutations>false</failWhenNoMutations>
                             <!-- All tests are used, including integration tests (Spring context, Testcontainers,
                                  Kafka): leave headroom so slow test start-up is not reported as a timeout -->
-                            <timeoutConstant>10000</timeoutConstant>
+                            <timeoutConstant>${pitest.timeoutConstant}</timeoutConstant>
                             <jvmArgs>
                                 <jvmArg>-XX:+EnableDynamicAgentLoading</jvmArg>
                             </jvmArgs>
