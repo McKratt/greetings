@@ -10,6 +10,10 @@
     </parent>
     <artifactId>stat-bootstrap</artifactId>
     <properties>
+        <!-- PIT: run this module's Cucumber / Testcontainers tests against the mutants of its dependencies -->
+        <pitest.crossModule>true</pitest.crossModule>
+        <!-- The steps wait up to 10s before failing: don't count that as a PIT timeout -->
+        <pitest.timeoutConstant>30000</pitest.timeoutConstant>
         <image.name>bakaar/greetings-stat-service:${project.version}</image.name>
         <sonar.coverage.jacoco.xmlReportPaths>${basedir}/../${aggregate.report.dir}
         </sonar.coverage.jacoco.xmlReportPaths>

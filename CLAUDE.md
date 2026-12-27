@@ -84,6 +84,8 @@ pnpm run pact      # Pact consumer contract tests (runs serially)
 # `clean` matters: AOT classes left in target/ by an earlier package build would be mutated too
 mvn -Pmutation clean test-compile org.pitest:pitest-maven:mutationCoverage
 # reports: <module>/target/pit-reports/index.html
+# Merged score, from the repository root (needs Python 3):
+python3 .github/scripts/mutation-summary.py pit greetings-service greetings-service
 
 # UI (Stryker)
 cd greetings-ui
@@ -92,6 +94,13 @@ pnpm test:mutation   # report: reports/mutation/mutation.html
 
 The `Mutation Tests` workflow (`.github/workflows/mutation-tests.yml`) runs both every Monday at 02:00 UTC or on demand,
 and publishes the results in the run summary.
+
+`*-bootstrap` modules run PIT with `crossModule`: their Cucumber / Testcontainers tests (Docker required) also try to
+kill the mutants of the modules they depend on directly, so a new module must be a direct dependency of bootstrap. The
+same mutant then appears in two HTML reports; only the run summary merges them.
+
+PIT replays bootstrap tests many times in one JVM, in any order, and counts every failure as a killed mutant. They must
+survive that: never stop static containers or servers, close Kafka consumers, don't assume a topic holds one message.
 
 ### Full test suite
 

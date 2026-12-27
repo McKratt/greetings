@@ -1,7 +1,6 @@
 package net.bakaar.greetings.stat.bootstrap.glue;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
-import io.cucumber.java.AfterAll;
 import io.cucumber.spring.CucumberContextConfiguration;
 import net.bakaar.greetings.stat.StatSpringBootApplication;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -31,15 +30,10 @@ public class BoostrapSpringCucumberContextConfiguration {
             .withUsername("foo")
             .withPassword("secret");
 
+    // Never stopped: PIT replays the scenarios in the same JVM
     static {
         dbContainer.start();
         greetings.start();
-    }
-
-    @AfterAll
-    public static void afterAll() {
-        dbContainer.stop();
-        greetings.stop();
     }
 
     @DynamicPropertySource
