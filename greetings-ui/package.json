@@ -15,9 +15,9 @@
     "test:mutation": "stryker run"
   },
   "dependencies": {
-    "@primeuix/themes": "^3.1.0",
+    "@primeuix/themes": "^3.1.1",
     "@tailwindcss/vite": "^4.3.4",
-    "primevue": "^5.0.4",
+    "primevue": "^5.0.6",
     "tailwindcss-primeui": "^0.6.1",
     "vue": "^3.5.44",
     "vue-router": "^5.4.0"
