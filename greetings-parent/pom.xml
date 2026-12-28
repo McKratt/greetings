@@ -21,11 +21,11 @@
         <jacoco.version>0.8.16</jacoco.version>
         <awaitility.version>4.3.0</awaitility.version>
         <to-string-verifier.version>1.4.8</to-string-verifier.version>
-        <wiremock.version>3.13.2</wiremock.version>
-        <rest-assured.version>6.3.0</rest-assured.version>
+        <wiremock.version>3.13.3</wiremock.version>
+        <rest-assured.version>7.0.1</rest-assured.version>
         <docker-maven-plugin.version>0.49.0</docker-maven-plugin.version>
         <sonar-maven-plugin.version>5.9.0.7382</sonar-maven-plugin.version>
-        <pitest-maven.version>1.30.2</pitest-maven.version>
+        <pitest-maven.version>1.31.1</pitest-maven.version>
         <pitest-junit5-plugin.version>1.2.3</pitest-junit5-plugin.version>
         <!-- Set to true in bootstrap modules: their tests then also run against the mutants of the modules they depend on -->
         <pitest.crossModule>false</pitest.crossModule>
